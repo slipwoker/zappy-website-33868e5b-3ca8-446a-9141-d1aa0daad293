@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="index, follow">
+    <title>Hot Slices on Wheels, Rolling to You — Pizza Truck</title>
+    <meta name="description" content="Craving real pizza on the go? Pizza Truck brings bold flavors straight to your street. Find our pizza food truck near you and taste the difference today!">
+    <meta name="keywords" content="pizza food truck, food & beverage, Pizza Truck, street food pizza, mobile pizza">
+    
+    <!-- Favicons -->
+    <link rel="icon" type="image/x-icon" href="/assets/favicon.ico">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon-512x512.png">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <!-- Zappy Analytics -->
+<script>
+(function() {
+  'use strict';
+  
+  // Configuration
+  var config = {
+    websiteId: '33868e5b-3ca8-446a-9141-d1aa0daad293',
+    apiUrl: 'https://qaapi.zappy5.com/api/analytics/track',
+    sessionDuration: 30 * 60 * 1000, // 30 minutes
+    visitorDuration: 30 * 24 * 60 * 60 * 1000, // 30 days
+    trackPageViews: true,
+    trackClicks: true,
+    trackFormSubmissions: true
+  };
+  
+  // Generate or retrieve persistent visitor ID (30 days)
+  function getVisitorId() {
+    var visitorKey = 'zappy_visitor_' + config.websiteId;
+    var visitor = null;
+    
+    try {
+      visitor = localStorage.getItem(visitorKey);
+      if (visitor) {
+        var visitorData = JSON.parse(visitor);
+        var now = Date.now();
+        
+        // Check if visitor ID is still valid (30 days)
+        if (now - visitorData.created < config.visitorDuration) {
+          // Update last seen timestamp
+          visitorData.lastSeen = now;
+          localStorage.setItem(visitorKey, JSON.stringify(visitorData));
+          return visitorData.id;
+        }
+      }
+    } catch (e) {
+      console.warn('Zappy Analytics: LocalStorage not available');
+    }
+    
+    // Generate new visitor ID
+    var newVisitorId = 'zv_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+    
+    try {
+      localStorage.setItem(visitorKey, JSON.stringify({
+        id: newVisitorId,
+        created: Date.now(),
+        lastSeen: Date.now()
+      }));
+    } catch (e) {
+      // Continue without local storage
+    }
+    
+    return newVisitorId;
+  }
+  
+  // Generate or retrieve session ID (30 minutes)
+  function getSessionId() {
+    var sessionKey = 'zappy_session_' + config.websiteId;
+    var session = null;
+    
+    try {
+      session = sessionStorage.getItem(sessionKey);
+      if (session) {
+        var sessionData = JSON.parse(session);
+        var now = Date.now();
+        
+        // Check if session is still valid
+        if (now - sessionData.timestamp < config.sessionDuration) {
+          // Update timestamp
+          sessionData.timestamp = now;
+          sessionStorage.setItem(sessionKey, JSON.stringify(sessionData));
+          return sessionData.id;
+        }
+      }
+    } catch (e) {
+      console.warn('Zappy Analytics: SessionStorage not available');
+    }
+    
+    // Generate new session ID
+    var newSessionId = 'zs_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+    
+    try {
+      sessionStorage.setItem(sessionKey, JSON.stringify({
+        id: newSessionId,
+        timestamp: Date.now()
+      }));
+    } catch (e) {
+      // Continue without session storage
+    }
+    
+    return newSessionId;
+  }
+  
+  var visitorId = getVisitorId();
+  var sessionId = getSessionId();
+  
+  // Track an event
+  function trackEvent(eventType, data) {
+    data = data || {};
+    
+    var eventData = {
+      website_id: config.websiteId,
+      event_type: eventType,
+      page_path: window.location.pathname,
+      referrer: document.referrer || 'direct',
+      visitor_id: visitorId,
+      session_id: sessionId,
+      metadata: data
+    };
+    
+    // Use sendBeacon if available (better for page unload events)
+    if (navigator.sendBeacon) {
+      var blob = new Blob([JSON.stringify(eventData)], { type: 'application/json' });
+      navigator.sendBeacon(config.apiUrl, blob);
+    } else {
+      // Fallback to fetch
+      fetch(config.apiUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(eventData),
+        keepalive: true
+      }).catch(function(error) {
+        console.warn('Zappy Analytics: Failed to track event', error);
+      });
+    }
+  }
+  
+  // Track page view
+  if (config.trackPageViews) {
+    trackEvent('pageview', {
+      title: document.title,
+      url: window.location.href
+    });
+  }
+  
+  // Track clicks on important elements
+  if (config.trackClicks) {
+    document.addEventListener('click', function(e) {
+      var target = e.target;
+      
+      // Track button clicks (counted as actions)
+      if (target.tagName === 'BUTTON' || target.closest('button')) {
+        var button = target.tagName === 'BUTTON' ? target : target.closest('button');
+        trackEvent('click', {
+          element: 'button',
+          text: button.textContent.trim().substring(0, 100),
+          id: button.id || null,
+          class: button.className || null
+        });
+      }
+      
+      // Track link clicks (navigation - not counted as actions)
+      else if (target.tagName === 'A' || target.closest('a')) {
+        var link = target.tagName === 'A' ? target : target.closest('a');
+        trackEvent('navigation', {
+          element: 'link',
+          text: link.textContent.trim().substring(0, 100),
+          href: link.href,
+          external: link.hostname !== window.location.hostname
+        });
+      }
+    }, true);
+  }
+  
+  // Track form submissions
+  if (config.trackFormSubmissions) {
+    document.addEventListener('submit', function(e) {
+      var form = e.target;
+      
+      trackEvent('form_submit', {
+        form_id: form.id || null,
+        form_name: form.name || null,
+        form_action: form.action || null,
+        form_method: form.method || 'GET'
+      });
+    }, true);
+  }
+  
+  // Track time on page (send on page unload)
+  var pageLoadTime = Date.now();
+  
+  window.addEventListener('beforeunload', function() {
+    var timeOnPage = Math.floor((Date.now() - pageLoadTime) / 1000); // in seconds
+    
+    trackEvent('page_unload', {
+      time_on_page: timeOnPage,
+      page_path: window.location.pathname
+    });
+  });
+  
+  // Expose tracking function globally for custom events
+  window.zappyAnalytics = {
+    track: trackEvent,
+    getVisitorId: function() { return visitorId; },
+    getSessionId: function() { return sessionId; }
+  };
+  
+})();
+</script>
+<!-- End Zappy Analytics -->
+    <meta property="og:title" content="Hot Slices on Wheels, Rolling to You — Pizza Truck">
+    <meta property="og:description" content="Craving real pizza on the go? Pizza Truck brings bold flavors straight to your street. Find our pizza food truck near you and taste the difference today!">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Hot Slices on Wheels, Rolling to You — Pizza Truck">
+    <meta name="twitter:description" content="Craving real pizza on the go? Pizza Truck brings bold flavors straight to your street. Find our pizza food truck near you and taste the difference today!">
+    <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  
+  
+  
+  
+  
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One:wght@400&amp;family=Caveat:wght@400;600;700&amp;display=swap">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <style>
+    .skip-link { position: absolute; left: -9999px; top: 0; padding: 12px 18px; background: var(--bg-dark, #1a1a1a); color: var(--text-light, #fff); font-weight: 600; border-radius: 0 0 8px 0; z-index: 10000; }
+    .skip-link:focus { left: 0; outline: 2px solid var(--ring, #fff); outline-offset: 2px; }
+    :focus-visible { outline: 2px solid var(--ring, currentColor); outline-offset: 3px; }
+    img[loading="lazy"] { content-visibility: auto; }
+    .deco-asset { position: absolute; pointer-events: none; user-select: none; -webkit-user-drag: none; max-width: 100%; height: auto; display: block; z-index: 5; image-rendering: -webkit-optimize-contrast; }
+    .deco-asset[data-deco-anchor="bottom"] { top: auto; }
+    @media (max-width: 640px) { .deco-asset[data-deco-priority="4"], .deco-asset[data-deco-priority="5"] { display: none; } }
+    @media (prefers-reduced-motion: no-preference) { .deco-asset { transition: opacity 200ms ease-out; } }
+  </style>
+
+
+  
+    <!-- Favicons -->
+    <link rel="icon" type="image/x-icon" href="/assets/favicon.ico">
+    <link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16x16.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48x48.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/favicon-192x192.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="/assets/favicon-512x512.png">
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+    <!-- Cookie Consent -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vanilla-cookieconsent@3/dist/cookieconsent.css" />
+    <script src="https://cdn.jsdelivr.net/npm/vanilla-cookieconsent@3/dist/cookieconsent.umd.js"></script>
+    <!-- Mickidum Accessibility Toolbar -->
+    <script src="https://cdn.jsdelivr.net/gh/mickidum/acc_toolbar/acctoolbar/acctoolbar.min.js"></script>
+    <link rel="stylesheet" href="/styles.css">
+
+    <style id="zappy-dropdown-submenu-styles">
+      /* ========== DESKTOP DROPDOWN SUBMENU STYLES ========== */
+      /* Base styles for dropdown submenus - parent must be positioned */
+      .nav-menu li:has(.sub-menu), nav li:has(.sub-menu), .navbar li:has(.sub-menu), #navMenu li:has(.sub-menu) { position: relative; }
+      /* Submenu base - hidden by default */
+      .nav-menu .sub-menu, nav .sub-menu, .navbar .sub-menu, #navMenu .sub-menu { display: block !important; position: absolute !important; top: 100%; left: 0; min-width: 220px; background: white; border-radius: 8px; box-shadow: 0 8px 25px rgba(0,0,0,0.15); padding: 8px 0; opacity: 0; visibility: hidden; transform: translateY(10px); transition: all 0.3s ease; z-index: 1000; list-style: none; pointer-events: none; }
+      /* CRITICAL: Desktop hover styles to show dropdown */
+      .nav-menu li:hover > .sub-menu, nav li:hover > .sub-menu, .navbar li:hover > .sub-menu, #navMenu li:hover > .sub-menu { opacity: 1 !important; visibility: visible !important; transform: translateY(0) !important; pointer-events: auto !important; }
+      /* Submenu item styling */
+      .sub-menu li { list-style: none; margin: 0; padding: 0; }
+      .sub-menu a { display: block !important; padding: 10px 16px !important; color: var(--text-dark, #333) !important; font-weight: 500; text-decoration: none; white-space: nowrap; transition: background-color 0.2s; }
+      .sub-menu .zappy-nav-child > a { padding-left: 28px !important; font-size: 0.9em !important; opacity: 0.85 !important; }
+      [dir="rtl"] .sub-menu .zappy-nav-child > a, html[lang="he"] .sub-menu .zappy-nav-child > a, html[lang="ar"] .sub-menu .zappy-nav-child > a { padding-left: 10px !important; padding-right: 28px !important; }
+      .sub-menu .zappy-nav-parent > a { font-weight: 600 !important; }
+      .sub-menu a:hover { background-color: #f5f5f5; }
+      /* RTL (Hebrew/Arabic) dropdown positioning */
+      [dir="rtl"] .nav-menu .sub-menu, [dir="rtl"] nav .sub-menu, [dir="rtl"] .navbar .sub-menu, html[lang="he"] .nav-menu .sub-menu, html[lang="he"] nav .sub-menu, html[lang="he"] .navbar .sub-menu, html[lang="ar"] .nav-menu .sub-menu, html[lang="ar"] nav .sub-menu, html[lang="ar"] .navbar .sub-menu { left: auto !important; right: 0 !important; }
+      /* Hide empty dropdown menus (exclude catalog sub-menus that use <a> children instead of <li>) */
+      .sub-menu:empty, .sub-menu:not(:has(li:not(.zappy-hidden-menu-item))):not(:has(> a)), .sub-menu:not(:has(li)):not(:has(> a)) { display: none !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+      /* Desktop: show submenu on Menu Group hover */
+      li:has(.menu-group-title):hover > .sub-menu { opacity: 1 !important; visibility: visible !important; transform: translateY(0) !important; pointer-events: auto !important; }
+      /* Menu Group title styling */
+      .nav-menu > li > .menu-group-title, #navMenu > li > .menu-group-title { display: inline-block; padding: 0.5rem 1rem; cursor: default; user-select: none; }
+      
+      /* ========== MOBILE SUBMENU STYLES ========== */
+      @media (max-width: 768px) {
+        .nav-menu .sub-menu, nav .sub-menu, .navbar .sub-menu, #navMenu .sub-menu { position: static !important; transform: none !important; box-shadow: none !important; background: transparent !important; max-height: 0; overflow: hidden; opacity: 0; visibility: hidden; transition: max-height 0.3s ease, opacity 0.3s ease; padding: 0 !important; border-radius: 0 !important; }
+        .navbar .sub-menu.mobile-expanded, .nav-menu .sub-menu.mobile-expanded, #navMenu .sub-menu.mobile-expanded { max-height: none !important; overflow-y: visible !important; opacity: 1 !important; visibility: visible !important; padding: 8px 0 8px 16px !important; }
+        [dir="rtl"] .sub-menu.mobile-expanded, html[lang="he"] .sub-menu.mobile-expanded { padding: 8px 16px 8px 0 !important; }
+        /* Disable hover behavior on mobile */
+        .nav-menu li:hover > .sub-menu, nav li:hover > .sub-menu, .navbar li:hover > .sub-menu, #navMenu li:hover > .sub-menu { opacity: 0; visibility: hidden; pointer-events: none; }
+        .nav-menu li > .sub-menu.mobile-expanded, nav li > .sub-menu.mobile-expanded, .navbar li > .sub-menu.mobile-expanded, #navMenu li > .sub-menu.mobile-expanded { opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; }
+        .nav-menu li:has(.sub-menu), nav li:has(.sub-menu), .navbar li:has(.sub-menu), #navMenu li:has(.sub-menu) { display: flex !important; flex-wrap: wrap !important; align-items: center !important; position: relative !important; min-height: 44px !important; }
+        .nav-menu li:has(.sub-menu) > a, nav li:has(.sub-menu) > a, .navbar li:has(.sub-menu) > a, #navMenu li:has(.sub-menu) > a { flex: 1 !important; min-width: 0 !important; }
+        .nav-menu li:has(.sub-menu) > .menu-group-title, nav li:has(.sub-menu) > .menu-group-title, .navbar li:has(.sub-menu) > .menu-group-title, #navMenu li:has(.sub-menu) > .menu-group-title { flex: 1 !important; min-width: 0 !important; padding: 0 !important; line-height: inherit !important; }
+        .nav-menu li:has(.sub-menu) > .sub-menu, nav li:has(.sub-menu) > .sub-menu, .navbar li:has(.sub-menu) > .sub-menu, #navMenu li:has(.sub-menu) > .sub-menu { flex-basis: 100% !important; width: 100% !important; }
+        .nav-menu li:has(.sub-menu) > a [class*="chevron"], .nav-menu li:has(.sub-menu) > a [class*="arrow"], .nav-menu li:has(.sub-menu) > a .fa-chevron-down, .nav-menu li:has(.sub-menu) > a .fa-angle-down, nav li:has(.sub-menu) > a [class*="chevron"], nav li:has(.sub-menu) > a [class*="arrow"], #navMenu li:has(.sub-menu) > a [class*="chevron"], #navMenu li:has(.sub-menu) > a [class*="arrow"] { display: none !important; visibility: hidden !important; }
+        .mobile-submenu-toggle { display: flex !important; align-items: center !important; justify-content: center !important; width: 44px !important; height: auto !important; background: transparent !important; border: none !important; cursor: pointer !important; color: var(--text-dark) !important; position: static !important; flex-shrink: 0 !important; align-self: stretch !important; z-index: 2 !important; padding: 0 !important; margin: 0 !important; }
+        .mobile-submenu-toggle::after { content: '' !important; width: 0 !important; height: 0 !important; border-left: 6px solid transparent !important; border-right: 6px solid transparent !important; border-top: 7px solid currentColor !important; transition: transform 0.3s ease !important; }
+        .mobile-submenu-toggle.expanded::after { transform: rotate(180deg) !important; }
+        .sub-menu a { padding: 10px 0 !important; display: block !important; color: var(--text-dark) !important; white-space: normal !important; }
+        .sub-menu .zappy-nav-child > a { padding-left: 28px !important; font-size: 0.9em !important; opacity: 0.85 !important; }
+        [dir="rtl"] .sub-menu .zappy-nav-child > a, html[lang="he"] .sub-menu .zappy-nav-child > a, html[lang="ar"] .sub-menu .zappy-nav-child > a { padding-left: 0 !important; padding-right: 28px !important; }
+        .sub-menu .zappy-nav-parent > a { font-weight: 600 !important; }
+        .nav-menu.active, #navMenu.active { max-width: 100vw !important; overflow-x: hidden !important; box-sizing: border-box !important; }
+        .navbar .sub-menu li a, nav.navbar .sub-menu li a, .zappy-products-dropdown .sub-menu a { color: var(--text-dark) !important; }
+      }
+      @media (min-width: 769px) { .mobile-submenu-toggle { display: none !important; } }
+    </style>
+
+    <style id="zappy-widget-visibility">
+      #mic-access-tool-general-button, .mic-access-tool-general-button,
+      #mic-init-access-tool .mic-access-tool-general-button, #mic-init-access-tool #mic-access-tool-general-button,
+      ._access-icon, #mic-access-tool-box, .mic-access-tool-box,
+      #mic-init-access-tool #mic-access-tool-box, div[id*="mic-access-tool-box"], ._access-menu {
+        display: none !important; visibility: hidden !important; opacity: 0 !important; pointer-events: none !important;
+      }
+    </style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+  <nav class="navbar">
+  <button class="mobile-toggle" id="mobileToggle" aria-label="Menu">
+    <svg class="hamburger-icon" width="24" height="24" viewBox="0 0 24 24" fill="none">
+      <path d="M3 12h18M3 6h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+    </svg>
+    <svg class="close-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" style="display: none;">
+      <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+    </svg>
+  </button>
+
+  <button class="phone-header-btn" data-phone="" aria-label="Call">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+    </svg>
+  </button>
+
+  <div class="nav-container">
+    <div class="nav-brand">
+      <a href="/" class="logo-link">
+        <img src="/assets/pizza-truck-food-beverage-logo.webp" alt="Pizza Truck" class="logo" />
+      </a>
+    </div>
+
+    <ul class="nav-menu" id="navMenu"><li><a href="#about">About</a></li><li><a href="#menu">Menu</a></li><li><a href="#social-footer">Social Footer</a></li></ul>
+
+    <div class="nav-cta-container">
+      <a href="#cta" class="nav-cta-btn">Contact</a>
+    </div>
+  </div>
+</nav>
+<script>
+
+// Navbar Mobile Menu Toggle and Contrast Fix
+(function() {
+  // Use 'load' event instead of 'DOMContentLoaded' to ensure we run AFTER all other scripts
+  window.addEventListener('load', function() {
+    
+    // FIX MOBILE BUTTON CONTRAST
+    // Detect navbar background color and apply contrasting color to mobile buttons
+    const navbar = document.querySelector('.navbar, nav, header');
+    if (!navbar) {
+      console.log('[Navbar] Navbar element not found');
+      return;
+    }
+    
+    // DECLARE VARIABLES EARLY to avoid Temporal Dead Zone errors
+    // These are used in multiple places below
+    let mobileToggle = document.getElementById('mobileToggle') ||
+                       document.querySelector('.mobile-toggle') ||
+                       document.querySelector('.hamburger') ||
+                       document.querySelector('.hamburger-menu') ||
+                       document.querySelector('.menu-toggle') ||
+                       document.querySelector('.burger-menu') ||
+                       document.querySelector('[aria-label="Menu"]') ||
+                       document.querySelector('[aria-label="תפריט"]');
+    
+    const phoneBtn = document.querySelector('.phone-header-btn');
+    
+    const computedStyle = window.getComputedStyle(navbar);
+    let bgColor = computedStyle.backgroundColor;
+    
+    console.log('[Navbar] Initial navbar background:', bgColor);
+    
+    // Check if background is transparent or rgba with 0 alpha
+    const isTransparent = bgColor === 'transparent' || 
+                         bgColor === 'rgba(0, 0, 0, 0)' ||
+                         (bgColor.startsWith('rgba') && bgColor.includes(', 0)'));
+    
+    if (isTransparent) {
+      // Check for background-image or gradient
+      const bgImage = computedStyle.backgroundImage;
+      if (bgImage && bgImage !== 'none') {
+        console.log('[Navbar] Navbar has background image/gradient, using dark text');
+        bgColor = 'rgb(240, 240, 240)'; // Assume light background
+      } else {
+        // Transparent navbar - check body background
+        const bodyBg = window.getComputedStyle(document.body).backgroundColor;
+        console.log('[Navbar] Navbar transparent, using body background:', bodyBg);
+        bgColor = bodyBg;
+      }
+    }
+    
+    // Calculate luminance to determine if background is light or dark
+    const rgb = bgColor.match(/\d+/g);
+    if (rgb && rgb.length >= 3) {
+      const r = parseInt(rgb[0]);
+      const g = parseInt(rgb[1]);
+      const b = parseInt(rgb[2]);
+      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      
+      // Mobile button colors are set by Claude's AI-generated CSS (same as .nav-menu a)
+      // No dynamic color overrides needed - colors come from the generated navbar CSS
+      console.log('[Navbar] Mobile button colors preserved from Claude CSS (luminance:', luminance.toFixed(2) + ')');
+      
+      // FIX ICON SIZES - Ensure SVGs are properly sized and visible
+      // INJECT CRITICAL CSS TO OVERRIDE ANY CONFLICTING RULES
+      const criticalCSS = document.createElement('style');
+      criticalCSS.id = 'zappy-mobile-nav-fix';
+      const htmlLang = document.documentElement.lang || 'en';
+      const htmlDir = document.documentElement.dir || 'ltr';
+      // Check both dir attribute AND lang for RTL detection
+      // dir="rtl" is the most reliable indicator
+      const isRTL = htmlDir === 'rtl' || htmlLang === 'he' || htmlLang === 'ar';
+      
+      criticalCSS.textContent = `
+        /* Hide mobile buttons on desktop, show only on mobile */
+        @media (min-width: 769px) {
+          .mobile-toggle,
+          .phone-header-btn {
+            display: none !important;
+          }
+        }
+        
+        /* Show and position mobile buttons correctly on mobile */
+        @media (max-width: 768px) {
+          .mobile-toggle,
+          .phone-header-btn {
+            position: absolute !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            z-index: 1001 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 36px !important;
+            height: 36px !important;
+            border-radius: 50% !important;
+            border: none !important;
+            cursor: pointer !important;
+            padding: 6px !important;
+            background: none !important;
+            color: var(--nav-text, var(--text-dark)) !important;
+          }
+          
+          /* LTR positioning (default): hamburger LEFT, phone RIGHT */
+          html:not([dir="rtl"]):not([lang="he"]):not([lang="ar"]) .mobile-toggle,
+          html[dir="ltr"] .mobile-toggle {
+            left: 12px !important;
+            right: auto !important;
+          }
+          html:not([dir="rtl"]):not([lang="he"]):not([lang="ar"]) .phone-header-btn,
+          html[dir="ltr"] .phone-header-btn {
+            right: 12px !important;
+            left: auto !important;
+          }
+          
+          /* RTL positioning: hamburger RIGHT, phone LEFT */
+          html[dir="rtl"] .mobile-toggle,
+          html[lang="he"] .mobile-toggle,
+          html[lang="ar"] .mobile-toggle {
+            right: 12px !important;
+            left: auto !important;
+          }
+          html[dir="rtl"] .phone-header-btn,
+          html[lang="he"] .phone-header-btn,
+          html[lang="ar"] .phone-header-btn {
+            left: 12px !important;
+            right: auto !important;
+          }
+          
+          /* CRITICAL: Ensure nav-container has min-height on mobile */
+          /* All children are positioned absolutely/fixed on mobile, so height:auto collapses to 0 */
+          .nav-container {
+            min-height: 70px !important;
+            position: relative !important;
+          }
+          
+          /* Ensure SVG icons are properly sized and inherit color */
+          .mobile-toggle svg,
+          .phone-header-btn svg {
+            width: 24px !important;
+            height: 24px !important;
+            /* Don't force display - let JavaScript control hamburger/close toggle */
+          }
+          
+          /* Reset nav-cta-container on mobile - remove desktop box-shadow/padding */
+          /* that creates a visible ghost box when CTA button is hidden */
+          .nav-cta-container {
+            box-shadow: none !important;
+            padding: 0 !important;
+          }
+          
+          /* Hide nav-cta-container entirely on mobile when there's no lang-switcher */
+          /* (only the CTA button is inside, and it's hidden on mobile) */
+          .nav-cta-container:not(:has(.lang-switcher)) {
+            display: none !important;
+          }
+          
+          /* CRITICAL: Prevent hero image fade gradient from bleeding over headline text */
+          /* The .image-fade-gradient has bottom: -30px (extends below parent) */
+          /* On mobile stacked layout, this overlaps the h1 text below the image */
+          .hero-image-column {
+            overflow: hidden !important;
+          }
+          .image-fade-gradient {
+            bottom: 0 !important;
+          }
+          
+          /* Hide desktop language switcher on mobile - hamburger menu handles it */
+          /* High specificity to override stored CSS */
+          .lang-switcher,
+          .nav-cta-container .lang-switcher,
+          .nav-container .lang-switcher,
+          .navbar .lang-switcher,
+          .navbar .nav-cta-container .lang-switcher {
+            display: none !important;
+          }
+        }
+      `;
+      
+      // Remove existing fix if present and inject new one
+      const existing = document.getElementById('zappy-mobile-nav-fix');
+      if (existing) existing.remove();
+      document.head.appendChild(criticalCSS);
+      
+      console.log('[Navbar] Critical CSS injected for mobile nav positioning');
+      
+      // ONLY apply inline positioning styles on mobile viewport
+      // On desktop, the CSS handles hiding these buttons with display: none
+      // Inline styles were breaking desktop layout by overriding CSS
+      const isMobileViewport = window.innerWidth <= 768;
+      
+      if (mobileToggle) {
+        // Icon sizing applies to all viewports for consistency
+        const hamburgerIcon = mobileToggle.querySelector('.hamburger-icon');
+        const closeIcon = mobileToggle.querySelector('.close-icon');
+        
+        if (hamburgerIcon) {
+          hamburgerIcon.style.setProperty('width', '24px', 'important');
+          hamburgerIcon.style.setProperty('height', '24px', 'important');
+          hamburgerIcon.style.setProperty('display', 'block', 'important'); // Show hamburger by default
+        }
+        if (closeIcon) {
+          closeIcon.style.setProperty('width', '24px', 'important');
+          closeIcon.style.setProperty('height', '24px', 'important');
+          closeIcon.style.setProperty('display', 'none', 'important'); // Hide close icon by default
+        }
+        
+        // ONLY set positioning inline styles on mobile
+        if (isMobileViewport) {
+          mobileToggle.style.setProperty('position', 'absolute', 'important');
+          mobileToggle.style.setProperty('top', '50%', 'important');
+          mobileToggle.style.setProperty('transform', 'translateY(-50%)', 'important');
+          mobileToggle.style.setProperty('z-index', '1001', 'important');
+          
+          // Clear any inline left/right so CSS can take over based on html[dir]
+          mobileToggle.style.removeProperty('left');
+          mobileToggle.style.removeProperty('right');
+          
+          console.log('[Navbar] Mobile toggle positioning applied (mobile viewport)');
+        } else {
+          // On desktop, clear any positioning styles to let CSS handle it
+          mobileToggle.style.removeProperty('position');
+          mobileToggle.style.removeProperty('top');
+          mobileToggle.style.removeProperty('transform');
+          mobileToggle.style.removeProperty('z-index');
+          mobileToggle.style.removeProperty('left');
+          mobileToggle.style.removeProperty('right');
+          console.log('[Navbar] Desktop viewport - cleared mobile toggle inline positioning');
+        }
+      }
+      
+      if (phoneBtn) {
+        // Icon sizing applies to all viewports
+        const phoneIcon = phoneBtn.querySelector('svg');
+        if (phoneIcon) {
+          phoneIcon.style.width = '24px';
+          phoneIcon.style.height = '24px';
+          phoneIcon.setAttribute('width', '24');
+          phoneIcon.setAttribute('height', '24');
+        }
+        
+        // ONLY set positioning inline styles on mobile
+        if (isMobileViewport) {
+          phoneBtn.style.setProperty('position', 'absolute', 'important');
+          phoneBtn.style.setProperty('top', '50%', 'important');
+          phoneBtn.style.setProperty('transform', 'translateY(-50%)', 'important');
+          phoneBtn.style.setProperty('z-index', '1001', 'important');
+          
+          // Clear any inline left/right so CSS can take over based on html[dir]
+          phoneBtn.style.removeProperty('left');
+          phoneBtn.style.removeProperty('right');
+          
+          console.log('[Navbar] Phone button positioning applied (mobile viewport)');
+        } else {
+          // On desktop, clear any positioning styles to let CSS handle it
+          phoneBtn.style.removeProperty('position');
+          phoneBtn.style.removeProperty('top');
+          phoneBtn.style.removeProperty('transform');
+          phoneBtn.style.removeProperty('z-index');
+          phoneBtn.style.removeProperty('left');
+          phoneBtn.style.removeProperty('right');
+          console.log('[Navbar] Desktop viewport - cleared phone button inline positioning');
+        }
+      }
+    } else {
+      console.log('[Navbar] Could not parse background color:', bgColor);
+    }
+    
+    // MOBILE MENU TOGGLE
+    // Re-query in case DOM changed (mobileToggle already declared at top of function)
+    mobileToggle = document.getElementById('mobileToggle') ||
+                   document.querySelector('.mobile-toggle') ||
+                   document.querySelector('.hamburger') ||
+                   document.querySelector('.hamburger-menu') ||
+                   document.querySelector('.menu-toggle') ||
+                   document.querySelector('.burger-menu') ||
+                   document.querySelector('[aria-label="Menu"]') ||
+                   document.querySelector('[aria-label="תפריט"]');
+    
+    // EXPANDED SEARCH: Find nav menu by ID or class
+    const navMenu = document.getElementById('navMenu') ||
+                  document.querySelector('.nav-menu') ||
+                  document.querySelector('.nav-links') ||
+                  document.querySelector('nav ul:not(.submenu)');
+    
+    if (!mobileToggle || !navMenu) {
+      console.log('[Navbar] Mobile toggle or menu not found:', { toggle: !!mobileToggle, menu: !!navMenu });
+      return;
+    }
+    
+    // Ensure navMenu has ID for CSS targeting
+    if (!navMenu.id) {
+      navMenu.id = 'navMenu';
+    }
+    
+    console.log('[Navbar] Initializing mobile menu...');
+    
+    // Remove any existing event listeners by cloning the button
+    const newToggle = mobileToggle.cloneNode(true);
+    mobileToggle.parentNode.replaceChild(newToggle, mobileToggle);
+    
+    // Toggle menu on button click - use newToggle now
+    newToggle.addEventListener('click', function(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      
+      const hamburgerIcon = this.querySelector('.hamburger-icon');
+      const closeIcon = this.querySelector('.close-icon');
+      const isActive = navMenu.classList.contains('active');
+      
+      if (isActive) {
+        // Close menu
+        navMenu.classList.remove('active');
+        if (hamburgerIcon) hamburgerIcon.style.setProperty('display', 'block', 'important');
+        if (closeIcon) closeIcon.style.setProperty('display', 'none', 'important');
+        document.body.style.overflow = '';
+        console.log('[Navbar] Menu closed');
+      } else {
+        // Open menu
+        navMenu.classList.add('active');
+        if (hamburgerIcon) hamburgerIcon.style.setProperty('display', 'none', 'important');
+        if (closeIcon) closeIcon.style.setProperty('display', 'block', 'important');
+        document.body.style.overflow = 'hidden';
+        console.log('[Navbar] Menu opened');
+      }
+    });
+    
+    // Close menu when clicking nav links (but NOT dropdown toggles)
+    const navLinks = navMenu.querySelectorAll('a');
+    navLinks.forEach(function(link) {
+      link.addEventListener('click', function() {
+        // Don't close if it's a dropdown child (unless it's a real navigation link)
+        if (this.getAttribute('href') === '#') return;
+        
+        const hamburgerIcon = newToggle.querySelector('.hamburger-icon');
+        const closeIcon = newToggle.querySelector('.close-icon');
+        
+        navMenu.classList.remove('active');
+        if (hamburgerIcon) hamburgerIcon.style.setProperty('display', 'block', 'important');
+        if (closeIcon) closeIcon.style.setProperty('display', 'none', 'important');
+        document.body.style.overflow = '';
+        console.log('[Navbar] Menu closed (link clicked)');
+      });
+    });
+    
+    // DROPDOWN MENU TOGGLE (for mobile and touch devices)
+    var dropdownToggles = navMenu.querySelectorAll('.dropdown-toggle');
+    dropdownToggles.forEach(function(toggle) {
+      toggle.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var parent = this.closest('.nav-dropdown');
+        if (!parent) return;
+        
+        // Close other open dropdowns at the same level
+        var siblings = parent.parentNode.querySelectorAll('.nav-dropdown.open');
+        siblings.forEach(function(sib) {
+          if (sib !== parent) sib.classList.remove('open');
+        });
+        
+        parent.classList.toggle('open');
+        console.log('[Navbar] Dropdown toggled:', parent.classList.contains('open') ? 'open' : 'closed');
+      });
+    });
+    
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', function(e) {
+      if (!e.target.closest('.nav-dropdown')) {
+        var openDropdowns = document.querySelectorAll('.nav-dropdown.open');
+        openDropdowns.forEach(function(dd) { dd.classList.remove('open'); });
+      }
+    });
+    
+    console.log('[Navbar] Dropdown handlers initialized for ' + dropdownToggles.length + ' dropdowns');
+    
+    // Phone button functionality (phoneBtn already declared at top of function)
+    if (phoneBtn) {
+      phoneBtn.addEventListener('click', function() {
+        // Get phone number from placeholder in page or use default
+        const phoneLinks = document.querySelectorAll('a[href^="tel:"]');
+        const phoneNumber = phoneLinks.length > 0 
+          ? phoneLinks[0].getAttribute('href').replace('tel:', '')
+          : '[business_phone]';
+        
+        window.location.href = 'tel:' + phoneNumber;
+        console.log('[Navbar] Phone button clicked');
+      });
+    }
+    
+    console.log('[Navbar] Mobile menu initialized successfully');
+    
+    // === WHATSAPP BUTTON VISIBILITY FIX ===
+    // Ensure WhatsApp floating button is hidden on desktop and visible on mobile
+    // IMPORTANT: Only target the floating button by its class, NOT generic wa.me links
+    const handleWhatsAppVisibility = function() {
+      const whatsappBtn = document.querySelector('.whatsapp-float');
+      if (whatsappBtn) {
+        const isDesktop = window.innerWidth >= 769;
+        if (isDesktop) {
+          whatsappBtn.style.setProperty('display', 'none', 'important');
+          whatsappBtn.style.setProperty('visibility', 'hidden', 'important');
+          whatsappBtn.style.setProperty('opacity', '0', 'important');
+          whatsappBtn.style.setProperty('pointer-events', 'none', 'important');
+          console.log('[WhatsApp] Button hidden on desktop');
+        } else {
+          whatsappBtn.style.removeProperty('display');
+          whatsappBtn.style.removeProperty('visibility');
+          whatsappBtn.style.removeProperty('opacity');
+          whatsappBtn.style.removeProperty('pointer-events');
+          console.log('[WhatsApp] Button visible on mobile');
+        }
+      }
+    };
+    
+    // Run on load
+    handleWhatsAppVisibility();
+    
+    // Run on resize with debouncing
+    let resizeTimer;
+    window.addEventListener('resize', function() {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(handleWhatsAppVisibility, 100);
+    });
+  });
+})();
+
+</script>
+  
+  <main id="main">
+    <section data-band-index="0" id="hero" class="home-hero-section collage-section" data-layout-spec="Home-hero" style="background: #f5ede0; color: var(--text-dark);" data-hero-type="fullscreen-scrim">
+
+  <!-- Paper grain texture overlay -->
+  <div class="home-hero-section__grain" aria-hidden="true"></div>
+
+  <!-- Collage Stage -->
+  <div class="collage-stage" data-reveal-stagger="">
+
+    <!-- ANCHOR TILE: Main wordmark -->
+    <article class="collage-tile collage-tile--anchor" style="--rot:-1.5deg;">
+      <!-- Lightning bolt decoration -->
+      <span class="hero-lightning" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" width="36" height="36" data-no-icon-edit="true" aria-hidden="true"><path d="M13 2L4.09 12.97H11L10 22l8.91-10.97H13L13 2z"></path></svg>
+      </span>
+
+      <div class="hero-wordmark">
+        <h1 class="hero-headline display-xl">PIZZA<br>TRUCK</h1>
+      </div>
+
+      <!-- Teal ribbon tagline -->
+      <div class="hero-ribbon">
+        <p class="hero-ribbon__text">WOOD-FIRED. HANDMADE. ALWAYS ON THE MOVE.</p>
+      </div>
+
+      <!-- CTA Buttons -->
+      <div class="hero-ctas">
+        <a href="/contact" class="btn-primary hero-btn">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="16" height="16" aria-hidden="true" data-no-icon-edit="true"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="currentColor"></path></svg>
+          FIND US TODAY
+        </a>
+        <a href="/menu" class="btn-secondary hero-btn">VIEW MENU</a>
+      </div>
+
+      <!-- Scroll hint -->
+      <div class="hero-scroll-hint">
+        <span>SCROLL FOR PIZZA</span>
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" width="18" height="18" aria-hidden="true" data-no-icon-edit="true"><path d="M12 5v14M5 12l7 7 7-7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+      </div>
+    </article>
+
+    <!-- PHOTO TILE -->
+    <article class="collage-tile collage-tile--photo" style="--rot:2.5deg;">
+      <img loading="eager" fetchpriority="high" data-hero-bg="true" data-placeholder="home-hero-image-1" data-context="A vibrant, close-up editorial photo of a wood-fired pizza being pulled from a brick oven inside a colourful food truck, with melted cheese stretching, charred crust edges, and a warm golden-hour light — street food festival atmosphere, high energy, appetising" width="600" height="750" src="/assets/site-home-hero-image-1.webp" alt="Wood-fired pizza fresh from the Pizza Truck oven">
+      <!-- Tape strip pseudo via CSS on tile -->
+    </article>
+
+    <!-- QUOTE / TAGLINE TILE -->
+    <article class="collage-tile collage-tile--quote collage-tile--torn" style="--rot:-3deg;">
+      <p class="hero-callout-text">PIZZA<br>ANYWHERE<br>EVERYWHERE</p>
+      <span class="hero-smiley" aria-hidden="true">:)</span>
+    </article>
+
+    <!-- STICKER TILE: Circular stamp badge -->
+    <article class="collage-tile collage-tile--sticker" style="--rot:6deg;">
+      <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" data-no-icon-edit="true" aria-hidden="false" role="img" aria-label="Good Pizza Good People stamp badge">
+        <circle cx="60" cy="60" r="56" fill="none" stroke="#1a7a6e" stroke-width="3" stroke-dasharray="6 4"></circle>
+        <circle cx="60" cy="60" r="48" fill="none" stroke="#1a7a6e" stroke-width="1" stroke-dasharray="3 3" opacity="0.4"></circle>
+        <text x="50%" y="36%" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="11" fill="#1a7a6e" font-weight="700" letter-spacing="1">GOOD PIZZA</text>
+        <text x="50%" y="52%" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="11" fill="#1a7a6e" font-weight="700" letter-spacing="1">GOOD PEOPLE</text>
+        <text x="50%" y="68%" text-anchor="middle" font-family="DM Sans, sans-serif" font-size="9" fill="#d93a1a" font-weight="700" letter-spacing="2">★ EST. 2024 ★</text>
+      </svg>
+    </article>
+
+    <!-- CHECKERBOARD DECORATIVE TILE -->
+    <article class="collage-tile collage-tile--checker" style="--rot:1deg;" aria-hidden="true">
+      <div class="checker-grid" aria-hidden="true"></div>
+      <div class="checker-label">
+        <span>HOT &amp; FRESH</span>
+      </div>
+    </article>
+
+  </div>
+
+  <!-- Decorative floating lightning bolt (end side) -->
+  <div class="hero-deco-lightning" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg" data-no-icon-edit="true" aria-hidden="true"><path d="M13 2L4.09 12.97H11L10 22l8.91-10.97H13L13 2z"></path></svg>
+  </div>
+
+</section>
+
+<section data-band-index="1" id="about" class="home-about-section editorial-section" data-layout-spec="Home-about">
+  <!-- Checkerboard decorative seam (top) -->
+  <div class="home-about-checker-top" aria-hidden="true">
+    <svg viewBox="0 0 1200 24" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" data-no-icon-edit="true" aria-hidden="true">
+      <rect width="24" height="24" x="0" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="48" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="96" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="144" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="192" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="240" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="288" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="336" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="384" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="432" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="480" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="528" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="576" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="624" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="672" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="720" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="768" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="816" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="864" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="912" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="960" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="1008" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="1056" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="1104" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="1152" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="24" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="72" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="120" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="168" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="216" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="264" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="312" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="360" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="408" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="456" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="504" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="552" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="600" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="648" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="696" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="744" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="792" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="840" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="888" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="936" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="984" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="1032" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="1080" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="1128" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="1176" y="0" fill="#2a1a0e"></rect>
+    </svg>
+  </div>
+
+  <div class="home-about-inner">
+    <div class="editorial-grid home-about-grid">
+
+      <!-- LEFT: Text panel (tomato-red) -->
+      <div class="editorial-text home-about-text-panel" data-reveal="">
+        <!-- Tape label eyebrow -->
+        <div class="home-about-tape-label">
+          <span class="eyebrow">MADE FRESH. RIGHT IN FRONT OF YOU.</span>
+        </div>
+
+        <h2 class="home-about-headline">WOOD-FIRED<br>GOODNESS</h2>
+
+        <p class="home-about-body">Every pizza we serve starts with hand-stretched dough, slow-fermented for 48 hours. We load it with the finest toppings — sun-ripened tomatoes, fresh mozzarella, and bold wood-fired flavour — then cook it in our custom truck oven at 900°F. No shortcuts. No freezers. Just real pizza food truck craft, served hot off the truck.</p>
+
+        <a href="/about" class="home-about-cta">LEARN MORE →</a>
+      </div>
+
+      <!-- RIGHT: Full-bleed pizza photo with badges -->
+      <figure class="editorial-media home-about-media">
+        <img loading="lazy" decoding="async" data-placeholder="home-about-image-1" data-context="Stunning overhead flat-lay photograph of a whole artisan wood-fired pizza on a dark rustic wooden board, with bubbling golden cheese, vibrant red tomato sauce, fresh basil leaves, and charred crust edges. Dramatic lighting, food truck street-food aesthetic, ultra-appetizing." width="600" height="700" src="/assets/site-home-about-image-1.webp" alt="Wood-fired artisan pizza fresh from the Pizza Truck oven">
+
+        <!-- Dark circular badge: HOT FRESH DELICIOUS -->
+        <div class="home-about-badge-circle" aria-label="Hot Fresh Delicious">
+          <svg class="home-about-badge-ring" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" data-element-type="icon" data-icon-type="svg" aria-hidden="true">
+            <path id="badge-text-path" d="M 60,60 m -42,0 a 42,42 0 1,1 84,0 a 42,42 0 1,1 -84,0" fill="none"></path>
+            <text font-family="Alfa Slab One, serif" font-size="11.5" fill="#f5c518" letter-spacing="3">
+              <textPath href="#badge-text-path">★ HOT ★ FRESH ★ DELICIOUS ★</textPath>
+            </text>
+          </svg>
+          <span class="home-about-badge-inner">🔥</span>
+        </div>
+
+        <!-- Teal rectangular badge: 100% REAL -->
+        <div class="home-about-badge-rect">
+          <span class="home-about-badge-rect-text">100% REAL</span>
+        </div>
+      </figure>
+
+    </div>
+  </div>
+
+  <!-- Checkerboard decorative seam (bottom) -->
+  <div class="home-about-checker-bottom" aria-hidden="true">
+    <svg viewBox="0 0 1200 24" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" data-no-icon-edit="true" aria-hidden="true">
+      <rect width="24" height="24" x="0" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="48" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="96" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="144" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="192" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="240" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="288" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="336" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="384" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="432" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="480" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="528" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="576" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="624" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="672" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="720" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="768" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="816" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="864" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="912" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="960" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="1008" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="1056" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="1104" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="1152" fill="#f5c518"></rect>
+      <rect width="24" height="24" x="24" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="72" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="120" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="168" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="216" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="264" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="312" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="360" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="408" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="456" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="504" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="552" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="600" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="648" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="696" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="744" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="792" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="840" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="888" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="936" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="984" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="1032" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="1080" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="1128" y="0" fill="#2a1a0e"></rect>
+      <rect width="24" height="24" x="1176" y="0" fill="#2a1a0e"></rect>
+    </svg>
+  </div>
+</section>
+
+<section data-band-index="2" id="menu" class="home-menu-section hscroll-section" data-layout-spec="Home-menu">
+  <!-- Decorative SVG badges -->
+  <div class="menu-deco-badge menu-deco-badge--1" aria-hidden="true">
+    <svg viewBox="0 0 120 60" xmlns="http://www.w3.org/2000/svg" data-no-icon-edit="true" aria-hidden="true"><rect width="120" height="60" rx="4" fill="#2a1a0e"></rect><text x="50%" y="42%" text-anchor="middle" font-family="DM Sans" font-size="10" fill="#ffffff" font-weight="700">HOT FRESH</text><text x="50%" y="68%" text-anchor="middle" font-family="DM Sans" font-size="10" fill="#ffffff" font-weight="700">DELICIOUS</text></svg>
+  </div>
+  <div class="menu-deco-badge menu-deco-badge--2" aria-hidden="true">
+    <svg viewBox="0 0 100 40" xmlns="http://www.w3.org/2000/svg" data-no-icon-edit="true" aria-hidden="true"><rect width="100" height="40" rx="4" fill="#1a7a6e"></rect><text x="50%" y="62%" text-anchor="middle" font-family="DM Sans" font-size="11" fill="#ffffff" font-weight="700">100% REAL</text></svg>
+  </div>
+
+  <div class="menu-inner">
+    <!-- Section Header -->
+    <header class="menu-header" data-reveal="">
+      <p class="eyebrow menu-eyebrow">Pizza Truck</p>
+      <h2 class="menu-title">FAN<br>FAVORITES</h2>
+      <p class="menu-deck">Our most-loved pies, made fresh and fired hot — straight from the truck to your hands.</p>
+      <a href="/menu" class="btn-menu-cta">View Full Menu →</a>
+    </header>
+
+    <!-- Horizontal Scroll Track -->
+    <div class="hscroll-track" data-reveal-stagger="">
+
+      <!-- Card 1: The Classic -->
+      <article class="hscroll-card menu-pizza-card">
+        <div class="pizza-img-wrap">
+          <img loading="lazy" decoding="async" data-placeholder="home-menu-image-1" data-context="Overhead close-up of a classic New York style pepperoni pizza with golden crust, bubbling mozzarella cheese, and generous pepperoni slices, shot on a dark rustic wooden board for a food truck menu" width="320" height="320" src="/assets/site-home-menu-image-1.webp" alt="The Classic pepperoni pizza">
+        </div>
+        <div class="pizza-card-body">
+          <h3 class="pizza-name">The Classic</h3>
+          <p class="pizza-ingredients">Tomato sauce, whole-milk mozzarella, premium pepperoni, fresh basil</p>
+          <span class="pizza-price">$14</span>
+        </div>
+      </article>
+
+      <!-- Card 2: Margherita -->
+      <article class="hscroll-card menu-pizza-card">
+        <div class="pizza-img-wrap">
+          <img loading="lazy" decoding="async" data-placeholder="home-menu-image-2" data-context="Overhead close-up of a rustic Margherita pizza with vibrant red San Marzano tomato sauce, fresh buffalo mozzarella, and bright green basil leaves, Neapolitan-style charred crust, shot for a food truck menu" width="320" height="320" src="/assets/site-home-menu-image-2.webp" alt="Margherita pizza with fresh basil">
+        </div>
+        <div class="pizza-card-body">
+          <h3 class="pizza-name">Margherita</h3>
+          <p class="pizza-ingredients">San Marzano tomato, buffalo mozzarella, extra virgin olive oil, fresh basil</p>
+          <span class="pizza-price">$12</span>
+        </div>
+      </article>
+
+      <!-- Card 3: Hot Honey (NEW) -->
+      <article class="hscroll-card menu-pizza-card menu-pizza-card--featured">
+        <div class="pizza-img-wrap">
+          <span class="new-badge">NEW</span>
+          <img loading="lazy" decoding="async" data-placeholder="home-menu-image-3" data-context="Close-up overhead shot of a hot honey pizza with crispy salami, fresh chili flakes, whipped ricotta, and a golden drizzle of hot honey on top, rustic food truck style, dark moody background" width="320" height="320" src="/assets/site-home-menu-image-3.webp" alt="Hot Honey pizza with chili and ricotta">
+        </div>
+        <div class="pizza-card-body">
+          <h3 class="pizza-name">Hot Honey</h3>
+          <p class="pizza-ingredients">Crispy salami, whipped ricotta, chili flakes, hot honey drizzle</p>
+          <span class="pizza-price">$16</span>
+        </div>
+      </article>
+
+      <!-- Card 4: Veggie Love -->
+      <article class="hscroll-card menu-pizza-card">
+        <div class="pizza-img-wrap">
+          <img loading="lazy" decoding="async" data-placeholder="home-menu-image-4" data-context="Overhead close-up of a colorful vegetarian pizza loaded with roasted bell peppers, zucchini, red onion, olives, and cherry tomatoes on a golden cheese base, vibrant and fresh, food truck menu style" width="320" height="320" src="/assets/site-home-menu-image-4.webp" alt="Veggie Love pizza with roasted vegetables">
+        </div>
+        <div class="pizza-card-body">
+          <h3 class="pizza-name">Veggie Love</h3>
+          <p class="pizza-ingredients">Roasted peppers, zucchini, red onion, olives, cherry tomatoes, fior di latte</p>
+          <span class="pizza-price">$13</span>
+        </div>
+      </article>
+
+    </div>
+  </div>
+
+  <!-- Checkerboard bottom divider -->
+  <div class="menu-checker-divider" aria-hidden="true"></div>
+</section>
+
+<section data-band-index="3" id="cta" class="home-cta-section cta-section" data-layout-spec="Home-cta">
+  <!-- Decorative checkerboard top seam -->
+  <div class="home-cta-checkerboard-seam" aria-hidden="true"></div>
+
+  <!-- Grain texture overlay -->
+  <div class="home-cta-grain" aria-hidden="true"></div>
+
+  <div class="home-cta-container">
+    <div class="cta-band">
+
+      <!-- START ZONE: Text & CTA -->
+      <div class="home-cta-start" data-reveal="">
+        <span class="home-cta-eyebrow eyebrow">Pizza Truck Catering</span>
+        <h2 class="home-cta-headline">BRING THE<br>PIZZA PARTY</h2>
+        <p class="home-cta-subtitle">WE CATER. YOU CELEBRATE.</p>
+        <p class="home-cta-body">From weddings and corporate events to birthday bashes and festivals — our pizza food truck rolls up hot, fresh, and ready to feed the crowd. Every event deserves great pizza.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary home-cta-btn-primary" href="/contact" data-magnet="0.2">
+            BOOK THE TRUCK
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" data-no-icon-edit="true" class="home-cta-arrow"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </a>
+          <a class="btn btn-secondary home-cta-btn-secondary" href="/menu">SEE THE MENU</a>
+        </div>
+
+        <!-- Event types pills -->
+        <div class="home-cta-event-pills">
+          <span class="home-cta-pill">Weddings</span>
+          <span class="home-cta-pill">Corporate</span>
+          <span class="home-cta-pill">Birthdays</span>
+          <span class="home-cta-pill">Festivals</span>
+        </div>
+      </div>
+
+      <!-- CENTER ZONE: Truck Photo -->
+      <div class="home-cta-center" data-reveal="">
+        <!-- NEW badge -->
+        <div class="home-cta-new-badge" aria-hidden="true">
+          <svg viewBox="0 0 60 30" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" data-no-icon-edit="true">
+            <rect width="60" height="30" rx="4" fill="#d93a1a" opacity="0.9"></rect>
+            <text x="50%" y="62%" text-anchor="middle" font-family="DM Sans" font-size="9" fill="#ffffff" font-weight="700">NEW</text>
+          </svg>
+        </div>
+        <div class="home-cta-img-wrapper">
+          <img loading="lazy" decoding="async" data-placeholder="home-cta-image-1" data-context="A vibrant, colorful pizza food truck parked on a sunny street, with a hand-painted chalkboard sign propped against it listing todays specials. The truck is bright red with bold Pizza Truck branding, steam rising from the window, and a happy crowd gathered around. Street-food festival atmosphere, warm golden light, editorial food photography style." width="600" height="400" src="/assets/site-home-cta-image-1.webp" alt="Pizza Truck food truck with chalkboard sign at a street festival">
+          <!-- Chalkboard sign label -->
+          <div class="home-cta-chalkboard" aria-label="Todays Specials">
+            <span class="home-cta-chalkboard-label">TODAY’S SPECIALS</span>
+            <span class="home-cta-chalkboard-sub">Ask at the window ↓</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- END ZONE: Locations teaser card -->
+      <div class="home-cta-end" data-reveal="">
+        <div class="home-cta-location-card">
+          <!-- Rock-on hand illustration (inline SVG) -->
+          <div class="home-cta-hand-icon" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" data-element-type="icon" data-icon-type="svg" width="64" height="64">
+              <!-- Simplified hand rock-on gesture -->
+              <ellipse cx="32" cy="38" rx="14" ry="16" fill="#f5c518" opacity="0.2"></ellipse>
+              <path d="M22 44 C20 40 20 34 22 30 L24 26 C24 22 28 20 30 24 L30 30 C30 26 34 24 36 28 L36 34 C36 30 40 28 42 32 L42 40 C42 46 38 52 32 54 C26 54 22 50 22 44Z" fill="#1a1008"></path>
+              <path d="M26 28 L26 18 C26 16 28 14 30 14 C32 14 34 16 34 18 L34 20" stroke="#1a1008" stroke-width="2" stroke-linecap="round"></path>
+              <path d="M38 32 L38 22 C38 20 40 18 42 18 C44 18 46 20 46 22 L46 32" stroke="#1a1008" stroke-width="2" stroke-linecap="round"></path>
+              <circle cx="30" cy="16" r="3" fill="#f5c518"></circle>
+              <circle cx="42" cy="20" r="3" fill="#f5c518"></circle>
+            </svg>
+          </div>
+
+          <h3 class="home-cta-location-heading">ROLLING INTO YOUR NEIGHBORHOOD</h3>
+          <p class="home-cta-location-body">We park at different spots every day. Catch us at local markets, events, and pop-ups near you.</p>
+
+          <!-- Yellow badge -->
+          <div class="home-cta-yellow-badge">
+            <span>CHECK LOCATIONS DAILY!</span>
+          </div>
+
+          <a class="home-cta-location-link" href="/locations">
+            Find Us Today
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" data-no-icon-edit="true" width="16" height="16"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+          </a>
+        </div>
+
+        <!-- Decorative floating dot pattern -->
+        <div class="home-cta-dots" aria-hidden="true"></div>
+      </div>
+
+    </div><!-- /.cta-band -->
+  </div><!-- /.home-cta-container -->
+
+  <!-- Bottom checkerboard seam -->
+  <div class="home-cta-checkerboard-bottom" aria-hidden="true"></div>
+</section>
+
+<footer id="social-footer" class="site-footer home-social-footer-section bento-section" data-layout-spec="Home-social-footer">
+  <div class="hsf-container">
+    <div class="bento-grid" data-reveal-stagger="">
+
+      <!-- ZONE 1: Follow the Truck (XL tile) -->
+      <article class="bento-tile bento-tile--xl hsf-follow-tile">
+        <span class="eyebrow hsf-eyebrow">Stay Connected</span>
+        <h2 class="hsf-follow-heading">FOLLOW<br>THE TRUCK</h2>
+        <p class="hsf-follow-deck">Never miss a stop. We're always rolling to new spots — follow us for daily drops, specials, and where to find us next.</p>
+        <div class="hsf-social-icons">
+          
+          
+          
+          
+        </div>
+      </article>
+
+      <!-- ZONE 2: Today's Spot (MD accent tile - yellow card) -->
+      <article class="bento-tile bento-tile--md bento-tile--accent hsf-spot-tile">
+        <div class="hsf-spot-inner">
+          <span class="hsf-spot-label">TODAY'S SPOT</span>
+          <div class="hsf-spot-divider"></div>
+          <div class="hsf-spot-location">
+            <i class="fas fa-map-pin hsf-pin-icon"></i>
+            <span class="hsf-location-name">WEST CAMPUS PLAZA</span>
+          </div>
+          <div class="hsf-spot-hours">
+            <i class="far fa-clock hsf-clock-icon"></i>
+            <span class="hsf-hours-text">11AM – 2PM</span>
+          </div>
+          <a href="/contact" class="hsf-directions-btn">GET DIRECTIONS →</a>
+        </div>
+      </article>
+
+      <!-- ZONE 3: Brand Stamp (SM tile) -->
+      <article class="bento-tile bento-tile--sm hsf-stamp-tile">
+        <div class="hsf-stamp-badge">
+          <svg data-no-icon-edit="true" aria-hidden="true" viewBox="0 0 160 160" class="hsf-stamp-ring">
+            <defs>
+              <path id="hsf-stamp-circle-path" d="M 80,80 m -55,0 a 55,55 0 1,1 110,0 a 55,55 0 1,1 -110,0"></path>
+            </defs>
+            <text class="hsf-stamp-arc-text">
+              <textPath href="#hsf-stamp-circle-path" startOffset="0%">GOOD PIZZA ★ GOOD TIMES ★ GOOD PIZZA ★</textPath>
+            </text>
+          </svg>
+          <div class="hsf-stamp-center">
+            <span class="hsf-stamp-emoji">🍕</span>
+            <span class="hsf-stamp-brand">PIZZA<br>TRUCK</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- ZONE 4: Always Moving (MD tile) -->
+      <article class="bento-tile bento-tile--md hsf-moving-tile">
+        <span class="eyebrow hsf-eyebrow hsf-eyebrow--dark">On The Road</span>
+        <h3 class="hsf-moving-heading">ALWAYS<br>MOVING</h3>
+        <p class="hsf-moving-copy">Our pizza food truck never stays in one place for long. Follow us on socials to track our route, catch surprise pop-ups, and get first dibs on limited-run slices.</p>
+        <a href="/locations" class="hsf-locations-link">SEE LOCATIONS →</a>
+      </article>
+
+    </div>
+
+    <!-- Bottom bar -->
+    <div class="hsf-bottom-bar">
+      <div class="hsf-checkerboard-strip" aria-hidden="true"></div>
+      <div class="hsf-bottom-content">
+        <p class="hsf-copyright">© 2024 Pizza Truck. All rights reserved.</p>
+        <div class="hsf-bottom-links">
+          <a href="/privacy" class="hsf-bottom-link">Privacy Policy</a>
+          <span class="hsf-bottom-sep">·</span>
+          <a href="/terms" class="hsf-bottom-link">Terms</a>
+          <span class="hsf-bottom-sep">·</span>
+          <a href="/contact" class="hsf-bottom-link">Contact</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+  </main>
+  
+  <footer class="site-footer"><div class="footer-checker-band"></div><div class="footer-inner"><div class="footer-grid"><div class="footer-col footer-col--brand"><div class="footer-logo-wrap"><img src="/assets/pizza-truck-food-beverage-logo.webp" alt="Pizza Truck" class="logo" /></div><p class="footer-tagline">Rolling fresh. Baked bold.<br>Your neighbourhood slice on wheels.</p><div class="footer-sticker">EST. <span>2018</span></div></div><div class="footer-col footer-col--links"><h3 class="footer-heading">Quick Links</h3><ul class="footer-nav"><li><a href="#about">About</a></li><li><a href="#menu">Menu</a></li><li><a href="#social-footer">Social</a></li></ul></div><div class="footer-col footer-col--contact"><h3 class="footer-heading">Get In Touch</h3><ul class="footer-contact"><li><span class="contact-icon"><i class="fas fa-envelope"></i></span><span class="contact-text"><a href="mailto:[business_email]">[business_email]</a></span></li><li><span class="contact-icon"><i class="fas fa-phone"></i></span><span class="contact-text"><a href="tel:[business_phone]">[business_phone]</a></span></li><li><a href="/"><span class="contact-icon"><i class="fas fa-map-marker-alt"></i></span><span class="contact-text">[business_address]</span></a></li></ul></div><div class="footer-col footer-col--social" id="social-footer"><h3 class="footer-heading">Follow The Truck</h3><div class="footer-social-icons"></div><p class="footer-social-note">Tag us in your slice pics&nbsp;🍕</p></div></div></div><div class="footer-bottom-bar"><div class="footer-bottom-inner"><span class="footer-copyright">© 2026 Pizza Truck. All rights reserved.</span><div class="footer-legal"><a href="/privacy">Privacy Policy</a><a href="/terms">Terms &amp; Conditions</a><a href="/accessibility">Accessibility</a><a href="https://zappy5.com" target="_blank" class="zappy-attribution">Generated by Zappy</a></div></div></div></footer>
+  
+  
+  
+  <div data-integration="accessibility:toolbar"></div>
+
+    <script src="/script.js"></script>
+
+    <script id="zappy-mobile-submenu-script">
+    (function() {
+      function initMobileSubmenuToggles() {
+        if (window.innerWidth > 768) {
+          document.querySelectorAll('.mobile-submenu-toggle').forEach(function(btn) { btn.remove(); });
+          document.querySelectorAll('.sub-menu.mobile-expanded').forEach(function(menu) { menu.classList.remove('mobile-expanded'); });
+          return;
+        }
+        var items = document.querySelectorAll('.nav-menu li:has(.sub-menu), nav li:has(.sub-menu), .navbar li:has(.sub-menu), #navMenu li:has(.sub-menu)');
+        items.forEach(function(li) {
+          if (li.querySelector('.mobile-submenu-toggle')) return;
+          var submenu = li.querySelector('.sub-menu');
+          var parentLink = li.querySelector(':scope > a');
+          if (!submenu || !parentLink) return;
+          var toggleBtn = document.createElement('button');
+          toggleBtn.className = 'mobile-submenu-toggle';
+          toggleBtn.setAttribute('aria-label', 'Toggle submenu');
+          toggleBtn.setAttribute('type', 'button');
+          parentLink.insertAdjacentElement('afterend', toggleBtn);
+          toggleBtn.addEventListener('click', function(e) {
+            e.preventDefault(); e.stopPropagation();
+            document.querySelectorAll('.sub-menu.mobile-expanded').forEach(function(menu) {
+              if (menu !== submenu) { menu.classList.remove('mobile-expanded'); var t = menu.parentElement.querySelector('.mobile-submenu-toggle'); if(t) t.classList.remove('expanded'); }
+            });
+            submenu.classList.toggle('mobile-expanded');
+            toggleBtn.classList.toggle('expanded');
+          });
+        });
+      }
+      if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', initMobileSubmenuToggles); }
+      else { initMobileSubmenuToggles(); }
+      var resizeTimer; window.addEventListener('resize', function() { clearTimeout(resizeTimer); resizeTimer = setTimeout(initMobileSubmenuToggles, 250); });
+      // Re-initialize when mobile menu becomes visible (MutationObserver)
+      var observer = new MutationObserver(function(mutations) {
+        mutations.forEach(function(mutation) {
+          if (mutation.type === 'attributes') {
+            var target = mutation.target;
+            if (target.classList && (target.classList.contains('active') || target.classList.contains('open'))) {
+              setTimeout(initMobileSubmenuToggles, 100);
+            }
+          }
+        });
+      });
+      setTimeout(function() {
+        document.querySelectorAll('.mobile-menu, .nav-menu, #navMenu, nav').forEach(function(menu) {
+          observer.observe(menu, { attributes: true, attributeFilter: ['class', 'style'] });
+        });
+      }, 500);
+    })();
+    </script>
+</body>
+</html>
